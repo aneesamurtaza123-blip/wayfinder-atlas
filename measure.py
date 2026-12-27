@@ -19,8 +19,9 @@ def launch_browser(p):
     for kwargs in ({}, {"channel": "chrome"}, {"channel": "msedge"}):
         try:
             if os.environ.get("PUBLIC_MODE") == "1":   # small cloud server: save memory
-                kwargs["args"] = ["--disable-dev-shm-usage", "--disable-gpu", "--no-zygote",
-                                  "--disable-extensions", "--js-flags=--max-old-space-size=256"]
+                kwargs["args"] = ["--disable-dev-shm-usage", "--disable-gpu", "--no-zygote", "--single-process",
+                                  "--renderer-process-limit=1", "--disable-extensions", "--disable-background-networking",
+                                  "--disable-features=site-per-process,TranslateUI", "--js-flags=--max-old-space-size=192"]
             return p.chromium.launch(headless=True, **kwargs)
         except Exception as e:  # noqa: BLE001
             errors.append(str(e).splitlines()[0])
@@ -193,6 +194,24 @@ def check_articles(context, article_urls, log):
     return checked, bc, by, dt
 
 
+LIGHT_BLOCK = ("image", "media", "font")
+AD_HOSTS = ("doubleclick", "googlesyndication", "googletagmanager", "google-analytics", "adservice", "taboola",
+            "outbrain", "criteo", "scorecardresearch", "facebook.net", "hotjar", "chartbeat", "amazon-adsystem",
+            "adnxs", "pubmatic", "rubiconproject", "teads", "youtube.com", "ytimg", "jwplayer", "brightcove")
+
+
+def lighten(context, home_host):
+    """Online version only (512 MB server): skip images, video, web fonts and ad/tracking scripts.
+    The measures read the page structure, so they stay the same; screenshots show no photos."""
+    def route(r):
+        req = r.request
+        h = urlparse(req.url).hostname or ""
+        if req.resource_type in LIGHT_BLOCK or any(a in h for a in AD_HOSTS):
+            return r.abort()
+        return r.continue_()
+    context.route("**/*", route)
+
+
 def measure_site(code: str, country: str, url: str, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     log = Logger(out_dir / "log.txt")
@@ -203,6 +222,8 @@ def measure_site(code: str, country: str, url: str, out_dir: Path) -> dict:
         browser = launch_browser(p)
         context = browser.new_context(viewport=rules.VIEWPORT, locale="en-US",
                                       user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+        if os.environ.get("PUBLIC_MODE") == "1":
+            lighten(context, urlparse(url).hostname or "")
         page = context.new_page()
         try:
             open_page(page, url, log)
