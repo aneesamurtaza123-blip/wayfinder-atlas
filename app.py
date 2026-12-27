@@ -81,6 +81,8 @@ def run_job(job_id: str):
     for i, site in enumerate(job["sites"]):
         with LOCK:
             job["current"] = f"{site['code']} ({site['url']})"
+            job["site_started"] = time.time()
+            job.setdefault("started", time.time())
         try:
             row = measure_site(site["code"], site["country"], site["url"], job_dir / safe(site["code"]))
         except Exception as e:  # noqa: BLE001
@@ -103,6 +105,7 @@ def run_job(job_id: str):
         with LOCK:
             job["rows"].append(row)
             job["done"] = i + 1
+            job.setdefault("durations", []).append(round(time.time() - job["site_started"], 1))
     flat(job["rows"]).to_csv(job_dir / "results.csv", index=False)
     with LOCK:
         job["status"] = "finished"
@@ -185,11 +188,53 @@ def list_jobs():
     return out
 
 
+STEPS = [
+    ("open", "Open website", ["page loaded"]),
+    ("cookie", "Cookie banner", ["cookie banner"]),
+    ("shot", "First-screen screenshot", ["first-screen screenshot"]),
+    ("m2", "Menu items (M2)", ["M2:"]),
+    ("m3", "Search (M3)", ["M3:"]),
+    ("m5", "Headlines (M5)", ["M5:"]),
+    ("m6", "Page length (M6)", ["M6:", "full-page screenshot"]),
+    ("m1", "Menu depth (M1)", ["M1:", "article links"]),
+    ("m4", "Articles: breadcrumbs and trust cues (M4, M7)", ["article ", "M4:"]),
+    ("ai", "AI comparison", ["AI "]),
+    ("done", "Finished", []),
+]
+
+
+def site_progress(job):
+    """Steps of the website that is being analyzed now, read from its log."""
+    if job.get("status") != "running" or job["done"] >= job["total"]:
+        return None
+    site = job["sites"][job["done"]]
+    f = RESULTS / job["id"] / safe(site["code"]) / "log.txt"
+    lines = f.read_text(encoding="utf-8", errors="replace").splitlines() if f.exists() else []
+    steps = [st for st in STEPS if st[0] != "ai" or job.get("ai_models")]
+    reached = -1
+    for i, (_, _, keys) in enumerate(steps):
+        if any(k in ln for ln in lines for k in keys):
+            reached = i
+    if "asking" in job.get("current", ""):
+        reached = max(reached, len(steps) - 3)
+    out = []
+    for i, (key, label, _) in enumerate(steps[:-1]):
+        out.append({"key": key, "label": label,
+                    "state": "done" if i <= reached else ("current" if i == reached + 1 else "waiting")})
+    tail = [ln.split(" ", 1)[-1].strip()[:140] for ln in lines[-4:]]
+    return {"code": site["code"], "url": site["url"], "country": site["country"], "steps": out,
+            "log": tail, "elapsed": round(time.time() - job.get("site_started", time.time()))}
+
+
 @app.get("/api/jobs/{job_id}")
 def job_status(job_id: str):
     with LOCK:
         j = load_job(job_id)
         data = {k: j[k] for k in ("id", "done", "total", "status", "current")}
+        data["sites"] = [{"code": x["code"], "url": x["url"], "country": x["country"]} for x in j["sites"]]
+        data["durations"] = j.get("durations", [])
+        data["elapsed_total"] = round(time.time() - j["started"]) if j.get("started") and j["status"] == "running" else None
+        data["now"] = site_progress(j)
         data["rows"] = list(j["rows"])
         data["ai_models"] = j.get("ai_models", [])
     if data["rows"] and data["ai_models"]:
