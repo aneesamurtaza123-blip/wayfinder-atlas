@@ -1,0 +1,13 @@
+# Render Blueprint: free Docker web service for Wayfinder Atlas
+services:
+  - type: web
+    name: wayfinder-atlas
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    envVars:
+      - key: PUBLIC_MODE
+        value: "1"
+      - key: MAX_SITES
+        value: "5"
