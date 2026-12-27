@@ -191,6 +191,33 @@
   .hi { background:#dff3ee; color:#0b5a53; } .mid { background:#FDF0D9; color:#7a4d06; } .lo { background:#fde4e2; color:#9b1c14; }
   h3.sub { font-size:15px; margin:22px 0 8px; color:var(--de); }
   td.diff { background:#fff6e5; }
+  .pg-top { display:flex; gap:20px; align-items:center; }
+  .pg-ring { position:relative; width:84px; height:84px; flex:none; }
+  .pg-ring svg { width:84px; height:84px; transform:rotate(-90deg); }
+  .pg-ring circle { fill:none; stroke-width:3.2; } .pg-ring .bg { stroke:#e8ecef; }
+  .pg-ring .fg { stroke:url(#none); stroke:#10776E; stroke-linecap:round; stroke-dasharray:97.4; stroke-dashoffset:97.4; transition:stroke-dashoffset .6s; }
+  .pg-ring b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--de); }
+  .pg-sum { flex:1; } .pg-title { font-weight:700; font-size:16px; margin-bottom:8px; color:var(--de); }
+  .pg-meta { display:flex; gap:18px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--muted); }
+  .pg-meta span:empty { display:none; }
+  .pg-now { margin-top:20px; border:1.5px solid #cfe9e4; background:#f6fbfa; border-radius:14px; padding:16px 18px; }
+  .pg-site { display:flex; align-items:center; gap:12px; margin-bottom:12px; } .pg-site > div { flex:1; }
+  .pg-clock { font-variant-numeric:tabular-nums; font-weight:700; color:var(--pk); }
+  .pulse { width:12px; height:12px; border-radius:50%; background:#F2A93B; box-shadow:0 0 0 0 rgba(242,169,59,.6); animation:pulse 1.6s infinite; }
+  .steps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; }
+  .steps li { display:flex; align-items:center; gap:9px; font-size:13px; padding:7px 10px; border-radius:9px; background:#fff; border:1px solid var(--line); color:var(--muted); }
+  .steps li i { width:20px; height:20px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; font-weight:800; border:2px solid #d5dbe1; }
+  .steps li.done { color:var(--text); } .steps li.done i { background:#10776E; border-color:#10776E; color:#fff; }
+  .steps li.current { border-color:#F2A93B; background:#fffaf1; color:var(--text); font-weight:600; }
+  .steps li.current i { border-color:#F2A93B; border-top-color:transparent; animation:spin .9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .ticker { margin-top:12px; font:12px Consolas, monospace; color:#3d4a56; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:8px 10px; max-height:86px; overflow:hidden; }
+  .ticker div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ticker div:last-child { color:var(--pk); font-weight:700; }
+  .queue { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .q { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:5px 10px; border-radius:20px; border:1px solid var(--line); background:#fff; color:var(--muted); }
+  .q.ok { background:#e6f5f2; border-color:#bfe5dd; color:#0b5a53; } .q.fail { background:#fde9e7; border-color:#f5c2bd; color:#9b1c14; }
+  .q.now { border-color:#F2A93B; background:#fffaf1; color:#7a4d06; font-weight:700; }
+  @media (prefers-reduced-motion: reduce){ .steps li.current i, .pulse { animation:none; } }
 </style>
 </head>
 <body>
@@ -282,7 +309,20 @@ DE-PUB-01, Germany, https://www.tagesschau.de</textarea>
 
   <section class="card hidden" id="progress-card">
     <h2><span class="num">2</span>Progress</h2>
-    <div class="bar"><div id="bar"></div></div>
+    <div class="pg-top">
+      <div class="pg-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="ring"/></svg><b id="pct">0%</b></div>
+      <div class="pg-sum">
+        <div class="pg-title" id="pg-title">Starting…</div>
+        <div class="bar"><div id="bar"></div></div>
+        <div class="pg-meta"><span id="pg-count"></span><span id="pg-time"></span><span id="pg-eta"></span></div>
+      </div>
+    </div>
+    <div class="pg-now hidden" id="pg-now">
+      <div class="pg-site"><span class="pulse"></span><div><b id="now-code"></b> <span class="hint" id="now-url"></span></div><span class="pg-clock" id="now-clock"></span></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="ticker" id="ticker"></div>
+    </div>
+    <div class="queue" id="queue"></div>
     <p class="hint" id="progress-text"></p>
   </section>
 
@@ -376,8 +416,8 @@ async function poll() {
   $('progress-text').textContent = data.status === 'finished'
     ? `Finished: ${data.done} of ${data.total} sites analyzed (${data.rows.filter(r => r.status !== 'ok').length} failed).`
     : `Analyzing ${data.done + 1} of ${data.total}: ${data.current || 'starting…'}`;
-  renderTable(); renderCompare(); renderAI();
-  if (data.status !== 'finished') timer = setTimeout(poll, 2500); else loadOld();
+  renderTable(); renderCompare(); renderAI(); renderProgress();
+  if (data.status !== 'finished') timer = setTimeout(poll, 1500); else loadOld();
 }
 
 function renderTable() {
@@ -551,6 +591,35 @@ function renderAI(){
           return `<td class="${same?'':'diff'}">${aifmt(v)}</td>`; }).join('') + `<td class="hint">${a.comment||''}</td>`) + '</tr>'; });
   });
   document.getElementById('ai-sites').innerHTML = t;
+}
+</script>
+<script>
+function mmss(t){ if(t==null) return ''; t=Math.max(0,Math.round(t)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+function renderProgress(){
+  if (!data) return;
+  const D=data, total=D.total||0, done=D.done||0, run=D.status!=='finished';
+  const pct = total ? Math.round(100*done/total) : 0;
+  document.getElementById('pct').textContent = pct+'%';
+  document.getElementById('ring').style.strokeDashoffset = 97.4*(1-pct/100);
+  document.getElementById('pg-title').textContent = run ? `Analyzing website ${Math.min(done+1,total)} of ${total}` : `Finished: ${total} website${total==1?'':'s'} analyzed`;
+  document.getElementById('pg-count').textContent = `✓ ${done} done · ${Math.max(total-done,0)} left`;
+  document.getElementById('pg-time').textContent = D.elapsed_total!=null ? `⏱ ${mmss(D.elapsed_total)} elapsed` : '';
+  const avg = (D.durations||[]).length ? D.durations.reduce((a,b)=>a+b,0)/D.durations.length : 60;
+  document.getElementById('pg-eta').textContent = run && total-done>0 ? `≈ ${mmss(avg*(total-done) - (D.now?Math.min(D.now.elapsed,avg):0))} remaining` : '';
+  const box=document.getElementById('pg-now');
+  if (run && D.now){
+    box.classList.remove('hidden');
+    document.getElementById('now-code').textContent = D.now.code+' · '+D.now.country;
+    document.getElementById('now-url').textContent = D.now.url;
+    document.getElementById('now-clock').textContent = mmss(D.now.elapsed);
+    document.getElementById('steps').innerHTML = D.now.steps.map(s=>`<li class="${s.state}"><i>${s.state==='done'?'✓':''}</i>${s.label}</li>`).join('');
+    document.getElementById('ticker').innerHTML = D.now.log.map(l=>`<div>${l.replace(/</g,'&lt;')}</div>`).join('');
+  } else box.classList.add('hidden');
+  const rows = D.rows||[];
+  document.getElementById('queue').innerHTML = (D.sites||[]).map((s,i)=>{
+    const r=rows[i]; const cls = r ? (r.status==='ok'?'ok':'fail') : (i===done&&run?'now':'');
+    const ic = r ? (r.status==='ok'?'✓':'✗') : (i===done&&run?'●':'○');
+    const t = (D.durations||[])[i]; return `<span class="q ${cls}" title="${s.url}">${ic} ${s.code}${t?' · '+mmss(t):''}</span>`; }).join('');
 }
 </script>
 </body>
