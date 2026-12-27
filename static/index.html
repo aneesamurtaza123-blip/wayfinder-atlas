@@ -499,7 +499,7 @@ async function loadAIStatus(){
   const st = await (await fetch('/api/ai/status')).json();
   const box = document.getElementById('ai-models');
   const was = new Set([...box.querySelectorAll('input:checked')].map(x=>x.value));
-  if (st._public) { document.getElementById('keysbtn').style.display='none'; }
+  if (st._public) { document.getElementById('keysbtn').style.display='none'; document.getElementById('keys').remove(); }
   delete st._public;
   box.innerHTML = Object.entries(st).map(([id,m]) => `<label class="aim ${m.ready?'':'off'}" title="${m.ready?'Model: '+m.model:'Add an API key first'}">
      <input type="checkbox" value="${id}" ${m.ready?'':'disabled'} ${m.ready&&was.has(id)?'checked':''}>
