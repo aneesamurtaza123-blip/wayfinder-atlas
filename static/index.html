@@ -218,6 +218,49 @@
   .q.ok { background:#e6f5f2; border-color:#bfe5dd; color:#0b5a53; } .q.fail { background:#fde9e7; border-color:#f5c2bd; color:#9b1c14; }
   .q.now { border-color:#F2A93B; background:#fffaf1; color:#7a4d06; font-weight:700; }
   @media (prefers-reduced-motion: reduce){ .steps li.current i, .pulse { animation:none; } }
+  /* ---- step-by-step layout ---- */
+  .stepper { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap;
+     background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:10px 16px; }
+  .stepper .st { display:flex; align-items:center; gap:8px; background:none; border:0; box-shadow:none; color:var(--muted); padding:6px 10px; border-radius:20px; font-weight:600; }
+  .stepper .st i { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:13px; border:2px solid #cfd6dd; background:#fff; }
+  .stepper .st:disabled { opacity:.45; cursor:default; }
+  .stepper .st:not(:disabled):hover { background:#f1f6f6; }
+  .stepper .st.on { color:var(--de); background:#eaf5f3; } .stepper .st.on i { background:linear-gradient(135deg,var(--de),var(--pk)); border-color:transparent; color:#fff; }
+  .stepper .st.ok i { background:#10776E; border-color:#10776E; color:#fff; }
+  .stepper b { width:34px; height:2px; background:#dde3e8; border-radius:2px; } 
+  .page { display:none; animation:fadein .35s ease; } .page.on { display:block; }
+  @keyframes fadein { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .pnav { display:flex; justify-content:space-between; margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+  body.compact .hero { padding:22px 32px 22px; } body.compact .hero .lead, body.compact .hero .flags, body.compact .hero-art, body.compact .badge { display:none; }
+  body.compact .hero h1.wordmark { font-size:40px; } body.compact .brand img { width:52px; height:52px; } body.compact main { margin-top:24px; }
+  .toast { position:fixed; right:24px; bottom:24px; background:var(--de); color:#fff; padding:14px 18px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.25); z-index:50; font-weight:600; animation:fadein .3s; }
+  /* ---- results ---- */
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:16px 0 6px; }
+  .kpi { border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:linear-gradient(180deg,#fff,#f8fafb); }
+  .kpi .v { font-size:28px; font-weight:800; color:var(--de); line-height:1.1; } .kpi .l { font-size:12px; color:var(--muted); margin-top:4px; }
+  .kpi .split { display:flex; gap:10px; font-size:13px; margin-top:6px; } .kpi .split span { font-weight:700; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  .shot { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; box-shadow:0 4px 14px rgba(20,40,60,.06); transition:transform .15s, box-shadow .15s; }
+  .shot:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(20,40,60,.12); }
+  .shot .frame { background:#e9edf1; padding:8px 8px 0; }
+  .shot .frame .dots { display:flex; gap:4px; padding:0 2px 6px; } .shot .frame .dots i { width:7px; height:7px; border-radius:50%; background:#c4ccd4; }
+  .shot .frame img { width:100%; aspect-ratio:16/9; object-fit:cover; object-position:top; display:block; border-radius:6px 6px 0 0; background:#fff; }
+  .shot .frame .noimg { aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; color:var(--bad); background:#fff5f4; border-radius:6px 6px 0 0; font-size:13px; }
+  .shot .body { padding:12px 14px 14px; }
+  .shot .top { display:flex; justify-content:space-between; align-items:center; gap:8px; } .shot .top b { font-size:15px; }
+  .shot .url { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:2px 0 10px; display:block; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { font-size:11.5px; padding:3px 8px; border-radius:7px; background:#f1f4f7; color:#33414d; } .chip b { color:var(--de); }
+  .shot .links { display:flex; gap:12px; margin-top:10px; font-size:12.5px; } .shot .links a { color:var(--pk); font-weight:600; text-decoration:none; }
+  details.fulltable { margin-top:20px; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  details.fulltable summary { cursor:pointer; font-weight:600; color:var(--de); }
+  /* ---- country charts ---- */
+  .legend { display:flex; gap:16px; margin:4px 0 14px; font-size:13px; } .legend span { display:flex; align-items:center; gap:6px; } .legend i { width:12px; height:12px; border-radius:3px; }
+  .mgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+  .mcard { border:1px solid var(--line); border-radius:14px; padding:14px 16px 10px; background:#fff; }
+  .mcard .mh { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; }
+  .mcard .mh b { font-size:14px; color:var(--de); } .badge2 { font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; white-space:nowrap; }
+  .b-sig { background:#FDF0D9; color:#7a4d06; } .b-trend { background:#eef3fb; color:#2c4a7a; } .b-no { background:#f1f4f7; color:#5d6670; }
+  .mcard .ms { font-size:12px; color:var(--muted); margin-top:4px; } .mcard canvas { max-height:200px; }
 </style>
 </head>
 <body>
@@ -257,7 +300,15 @@
     </div>
   </div>
 </section>
+<nav class="stepper" id="stepper" aria-label="Steps">
+  <button data-s="1" class="st on"><i>1</i><span>Websites</span></button><b></b>
+  <button data-s="2" class="st" disabled><i>2</i><span>Progress</span></button><b></b>
+  <button data-s="3" class="st" disabled><i>3</i><span>Results</span></button><b></b>
+  <button data-s="4" class="st" disabled><i>4</i><span>Country comparison</span></button><b></b>
+  <button data-s="5" class="st" disabled><i>5</i><span>AI comparison</span></button>
+</nav>
 <main>
+  <div class="page on" data-page="1">
   <h3 class="sec-title">What Wayfinder Atlas measures</h3>
   <div class="measures"><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 10h10M10 15h4M12 19v0"/><circle cx="12" cy="19" r="1.4"/></svg></div><b>M1</b><span>Menu depth</span><small>Clicks from the homepage to an article</small></div><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><b>M2</b><span>Menu items</span><small>How many links the main menu shows</small></div><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></div><b>M3</b><span>Search</span><small>Where the search is and if it is visible</small></div><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-3 2 3h4l2-3 2 3h1"/><circle cx="5" cy="12" r="0"/></svg></div><b>M4</b><span>Breadcrumbs</span><small>Path links on article pages</small></div><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div><b>M5</b><span>Headlines</span><small>Headlines and links on the first screen</small></div><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 6v10m-2.5-2.5L12 16l2.5-2.5"/></svg></div><b>M6</b><span>Page length</span><small>Homepage height in screens</small></div><div class="m"><div class="mi"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></div><b>M7</b><span>Trust cues</span><small>Imprint, contact, author and date</small></div></div>
   <section class="card" id="input-card">
@@ -307,7 +358,10 @@ DE-PUB-01, Germany, https://www.tagesschau.de</textarea>
     <p class="err" id="input-err"></p>
   </section>
 
-  <section class="card hidden" id="progress-card">
+  </div>
+
+  <div class="page" data-page="2">
+  <section class="card" id="progress-card">
     <h2><span class="num">2</span>Progress</h2>
     <div class="pg-top">
       <div class="pg-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="ring"/></svg><b id="pct">0%</b></div>
@@ -324,9 +378,12 @@ DE-PUB-01, Germany, https://www.tagesschau.de</textarea>
     </div>
     <div class="queue" id="queue"></div>
     <p class="hint" id="progress-text"></p>
-  </section>
+  <div class="pnav"><button type="button" class="btn secondary" onclick="goStep(1)">← Back</button><button type="button" class="btn" id="next-3" onclick="goStep(3)">See results →</button></div></section>
 
-  <section class="card hidden" id="results-card">
+  </div>
+
+  <div class="page" data-page="3">
+  <section class="card" id="results-card">
     <div class="row" style="margin-top:0;justify-content:space-between">
       <h2 style="margin:0"><span class="num">3</span>Results per site</h2>
       <div class="row" style="margin-top:0">
@@ -335,26 +392,37 @@ DE-PUB-01, Germany, https://www.tagesschau.de</textarea>
         <a class="btn secondary" id="dl-zip">Download screenshots (ZIP)</a>
       </div>
     </div>
-    <p class="hint">Click a column header to sort. Click a screenshot to open it full size; "log" shows every step.</p>
-    <div class="scroll"><table id="results"></table></div>
-  </section>
+    <div class="kpis" id="kpis"></div>
+    <h3 class="sub">Websites</h3>
+    <div class="gallery" id="gallery"></div>
+    <details class="fulltable"><summary>Show the full table of all measures</summary>
+      <p class="hint">Click a column header to sort. "log" shows every step.</p>
+      <div class="scroll"><table id="results"></table></div>
+    </details>
+  <div class="pnav"><button type="button" class="btn secondary" onclick="goStep(2)">← Back</button><button type="button" class="btn" id="next-4" onclick="goStep(4)">Compare countries →</button></div></section>
 
-  <section class="card hidden" id="compare-card">
+  </div>
+
+  <div class="page" data-page="4">
+  <section class="card" id="compare-card">
     <h2><span class="num">4</span>Country comparison</h2>
-    <div class="scroll"><table id="compare"></table></div>
-    <p class="hint">Mann-Whitney U test (two-sided). r = effect size (.1 small, .3 medium, .5 large). Tests need at least 2 sites per country.</p>
-    <div class="row">
-      <label>Measure for the charts: <select id="measure"></select></label>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div><h3 style="font-size:15px">Mean per country</h3><canvas id="barChart" height="230"></canvas></div>
-      <div><h3 style="font-size:15px">Each site as a dot</h3><canvas id="dotChart" height="230"></canvas></div>
-    </div>
-    <h3 style="font-size:15px;margin-top:20px">Yes/no features</h3>
+    <p class="hint" id="cmp-empty">The comparison appears once at least one website per country has been analyzed.</p>
+    <div class="legend" id="legend"></div>
+    
+    <div class="mgrid" id="mgrid"></div>
+    <h3 class="sub">Yes/no features</h3>
     <div class="scroll"><table id="binary"></table></div>
-  </section>
-  <section class="card hidden" id="ai-card">
+    <details class="fulltable"><summary>Show the statistics table</summary>
+      <p class="hint">Mann-Whitney U test (two-sided). r = effect size (.1 small, .3 medium, .5 large). Tests need at least 2 sites per country.</p>
+      <div class="scroll"><table id="compare"></table></div>
+    </details>
+  <div class="pnav"><button type="button" class="btn secondary" onclick="goStep(3)">← Back</button><button type="button" class="btn" id="next-5" onclick="goStep(5)">AI comparison →</button></div></section>
+  </div>
+
+  <div class="page" data-page="5">
+  <section class="card" id="ai-card">
     <h2><span class="num">5</span>AI vs measurement</h2>
+    <p class="hint" id="ai-empty">No AI comparison in this run. Tick ChatGPT, Claude or Gemini in step 1 before starting.</p>
     <p class="hint">How often each AI gave the same answer as the rule-based measurement. Numbers count as the same within the tolerance shown. Your thesis results remain the measured values; the AI answers are a comparison.</p>
     <div class="ai-overall" id="ai-overall"></div>
     <div class="scroll"><table id="ai-table"></table></div>
@@ -362,7 +430,8 @@ DE-PUB-01, Germany, https://www.tagesschau.de</textarea>
     <div class="scroll"><table id="ai-country"></table></div>
     <h3 class="sub">Answers per website</h3>
     <div class="scroll"><table id="ai-sites"></table></div>
-  </section>
+  <div class="pnav"><button type="button" class="btn secondary" onclick="goStep(4)">← Back</button><span></span></div></section>
+  </div>
 </main>
 <footer>Wayfinder Atlas · Master thesis, Web Engineering, TU Chemnitz · Aneesa Murtaza</footer>
 
@@ -621,6 +690,113 @@ function renderProgress(){
     const ic = r ? (r.status==='ok'?'✓':'✗') : (i===done&&run?'●':'○');
     const t = (D.durations||[])[i]; return `<span class="q ${cls}" title="${s.url}">${ic} ${s.code}${t?' · '+mmss(t):''}</span>`; }).join('');
 }
+</script>
+<script>
+let curStep = 1, wasRunning = false;
+function stepAvailable(n){ return n===1 || (n<=4 && !!jobId) || (n===5 && !!(data && data.ai)); }
+function goStep(n){
+  if (!stepAvailable(n)) return;
+  curStep = n;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', +p.dataset.page === n));
+  document.body.classList.toggle('compact', n !== 1);
+  updateStepper();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (n === 4 && data) setTimeout(renderCompare, 30);
+}
+function updateStepper(){
+  document.querySelectorAll('#stepper .st').forEach(b => {
+    const n = +b.dataset.s; b.disabled = !stepAvailable(n); b.classList.toggle('on', n === curStep);
+    b.classList.toggle('ok', n < curStep || (n === 2 && data && data.status === 'finished' && curStep !== 2));
+    b.onclick = () => goStep(n);
+  });
+  const n5 = document.getElementById('next-4'); if (n5) n5.style.display = stepAvailable(5) ? '' : 'none';
+}
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),4000); }
+// cards are now shown by step, not by hiding
+showJob = function(){
+  $('dl-csv').href = `/api/jobs/${jobId}/export/csv`; $('dl-xlsx').href = `/api/jobs/${jobId}/export/xlsx`; $('dl-zip').href = `/api/jobs/${jobId}/export/zip`;
+  updateStepper();
+};
+// go to Progress when a run starts, and to Results when it finishes
+const _poll = poll;
+poll = async function(){
+  await _poll();
+  if (!data) return;
+  if (data.status === 'running') { if (!wasRunning && curStep === 1) goStep(2); wasRunning = true; }
+  else if (wasRunning) { wasRunning = false; toast('✓ Analysis finished: results are ready'); goStep(3); }
+  updateStepper();
+};
+$('old').onchange = e => { if (e.target.value) { jobId = e.target.value; wasRunning = false; showJob(); poll().then(() => goStep(3)); } };
+
+// ---- results: key numbers + screenshot cards ----
+const med = a => { a = a.filter(x => x != null && !isNaN(x)).map(Number).sort((x,y)=>x-y); if (!a.length) return null; const m = Math.floor(a.length/2); return a.length%2 ? a[m] : (a[m-1]+a[m])/2; };
+const _rt = renderTable;
+renderTable = function(){
+  _rt();
+  const rows = data.rows || [], ok = rows.filter(r => r.status === 'ok');
+  const cs = [...new Set(rows.map(r => r.country))].sort();
+  const per = (k) => cs.map(c => `<span style="color:${color(c,cs)}">${c}: ${fmt(med(ok.filter(r=>r.country===c).map(r=>r[k])))}</span>`).join('');
+  $('kpis').innerHTML = `
+    <div class="kpi"><div class="v">${ok.length}<span style="font-size:16px;color:var(--muted)"> / ${data.total}</span></div><div class="l">websites analyzed${rows.length-ok.length? ' · '+(rows.length-ok.length)+' failed':''}</div></div>
+    <div class="kpi"><div class="v">${fmt(med(ok.map(r=>r.M2_menu_items)))}</div><div class="l">median menu items (M2)</div><div class="split">${per('M2_menu_items')}</div></div>
+    <div class="kpi"><div class="v">${fmt(med(ok.map(r=>r.M5_headlines_first_screen)))}</div><div class="l">median headlines on first screen (M5)</div><div class="split">${per('M5_headlines_first_screen')}</div></div>
+    <div class="kpi"><div class="v">${fmt(med(ok.map(r=>r.M6_page_length_screens)))}</div><div class="l">median page length in screens (M6)</div><div class="split">${per('M6_page_length_screens')}</div></div>`;
+  $('gallery').innerHTML = rows.map(r => {
+    const okr = r.status === 'ok';
+    const chip = (l, v) => `<span class="chip">${l} <b>${fmt(v)}</b></span>`;
+    return `<div class="shot"><div class="frame"><div class="dots"><i></i><i></i><i></i></div>
+      ${okr ? `<a href="/files/${r.folder}/full_page.png" target="_blank" title="Open the full page"><img src="/files/${r.folder}/first_screen.png" loading="lazy" alt="First screen of ${r.code}"></a>` : `<div class="noimg">✗ ${String(r.error||'failed').slice(0,80)}</div>`}</div>
+      <div class="body"><div class="top"><b>${r.code}</b><span class="tag" style="background:${color(r.country, cs)}">${r.country}</span></div>
+      <a class="url" href="${r.url}" target="_blank">${r.url}</a>
+      ${okr ? `<div class="chips">${chip('Menu', r.M2_menu_items)}${chip('Depth', r.M1_menu_depth)}${chip('Search', r.M3_search_position)}${chip('Headlines', r.M5_headlines_first_screen)}${chip('Screens', r.M6_page_length_screens)}${chip('Trust', r.M7_trust_cues)}${chip('Breadcrumbs', r.M4_breadcrumbs)}</div>` : ''}
+      <div class="links">${okr ? `<a href="/files/${r.folder}/full_page.png" target="_blank">Full page ↗</a>` : ''}<a href="/api/jobs/${jobId}/log/${encodeURIComponent(r.code)}" target="_blank">Log ↗</a></div></div></div>`;
+  }).join('');
+};
+
+// ---- country comparison: one chart card per measure ----
+let mcharts = [];
+renderCompare = function(){
+  const st = data && data.stats;
+  const has = st && st.numeric && st.numeric.length && st.countries.length;
+  $('cmp-empty').style.display = has ? 'none' : '';
+  if (!has) return;
+  const cs = st.countries;
+  $('legend').innerHTML = cs.map(c => `<span><i style="background:${color(c,cs)}"></i>${c}</span>`).join('') + '<span style="color:var(--muted)">bar = median · dots = single websites</span>';
+  let h = '<tr><th class="nosort">Measure</th>' + cs.map(c => `<th class="nosort">${c}: mean</th><th class="nosort">${c}: median</th>`).join('') + '<th class="nosort">U</th><th class="nosort">p</th><th class="nosort">r</th><th class="nosort">Meaning</th></tr>';
+  for (const e of st.numeric) h += `<tr><td>${e.label}</td>` + cs.map(c => `<td class="num">${fmt(e.groups[c]?.mean)}</td><td class="num">${fmt(e.groups[c]?.median)}</td>`).join('') + `<td class="num">${fmt(e.U)}</td><td class="num">${fmt(e.p)}</td><td class="num">${fmt(e.r)}</td><td class="${e.p !== null && e.p < .05 ? 'sig' : ''}">${e.note}</td></tr>`;
+  $('compare').innerHTML = h;
+  $('binary').innerHTML = '<tr><th class="nosort">Feature</th>' + cs.map(c => `<th class="nosort">${c}</th>`).join('') + '</tr>' +
+    st.binary.map(e => `<tr><td>${e.label}</td>` + cs.map(c => { const g = e.groups[c]; if (!g || !g.n) return '<td>–</td>'; const pc = Math.round(100*g.yes/g.n);
+      return `<td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:110px;height:8px"><div style="width:${pc}%;background:${color(c,cs)}"></div></div>${g.yes} of ${g.n}</div></td>`; }).join('') + '</tr>').join('');
+  if (curStep !== 4 || typeof Chart === 'undefined') return;
+  mcharts.forEach(c => c.destroy()); mcharts = [];
+  $('mgrid').innerHTML = st.numeric.map((e, i) => {
+    const b = e.p == null ? ['b-no', e.note] : e.p < .05 ? ['b-sig', 'significant · p = ' + e.p] : e.p < .10 ? ['b-trend', 'tendency · p = ' + e.p] : ['b-no', 'no clear difference · p = ' + e.p];
+    const none = cs.every(c => !(e.groups[c]?.n)); return `<div class="mcard"><div class="mh"><b>${e.label}</b><span class="badge2 ${b[0]}">${b[1]}</span></div>${none ? '<div class="hint" style="padding:60px 0;text-align:center">No values yet for this measure (for example, no menu links could be followed).</div>' : `<canvas id="mc${i}" height="190"></canvas>`}
+      <div class="ms">${cs.map(c => `${c}: median ${fmt(e.groups[c]?.median)} (n = ${e.groups[c]?.n ?? 0})`).join(' · ')}${e.r != null ? ' · effect r = ' + e.r : ''}</div></div>`; }).join('');
+  Chart.defaults.font.family = 'Inter, "Segoe UI", sans-serif'; Chart.defaults.color = '#5d6670';
+  st.numeric.forEach((e, i) => {
+    if (!document.getElementById('mc' + i)) return;
+    const dots = cs.map((c, k) => ({ type:'scatter', label: c + ' sites', xAxisID:'x2', data:(e.groups[c]?.values || []).map((v, j, a) => ({ x: k + (a.length > 1 ? (j/(a.length-1) - .5) * .36 : 0), y: v })),
+      backgroundColor:'#ffffff', borderColor: color(c, cs), borderWidth:2, pointRadius:4.5, pointHoverRadius:6 }));
+    mcharts.push(new Chart(document.getElementById('mc' + i), {
+      data: { labels: cs, datasets: [{ type:'bar', label:'median', data: cs.map(c => e.groups[c]?.median), backgroundColor: cs.map(c => color(c, cs) + 'cc'), borderRadius:8, maxBarThickness:70 }, ...dots] },
+      options: { animation:{ duration:600 }, plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:'#203A5E', padding:10, cornerRadius:8 } },
+        scales: { x:{ grid:{ display:false } }, x2:{ type:'linear', display:false, min:-.5, max:cs.length-.5 },
+                  y:{ beginAtZero:true, grid:{ color:'#eef1f4' }, border:{ display:false } } } }
+    }));
+  });
+};
+drawCharts = function(){};
+
+const _rai = renderAI;
+renderAI = function(){
+  const has = !!(data && data.ai);
+  document.getElementById('ai-empty').style.display = has ? 'none' : '';
+  if (has) _rai(); 
+  document.getElementById('ai-card').classList.remove('hidden');
+};
+updateStepper();
 </script>
 </body>
 </html>
